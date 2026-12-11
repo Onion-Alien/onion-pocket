@@ -47,7 +47,7 @@ ACTIONS = ("status", "sounds", "categories", "play", "stop", "pause", "random", 
            # Onion Board 1.9.24 and newer: the queue, the Voice tab, the mic, the replay
            "queue", "voice", "voices", "say", "mic", "hear", "replay",
            # Onion Board 2.5.0 and newer: the Apps tab, voice combos, hotkeys, the mic gate
-           "apps", "app", "setups", "setup", "hotkeys", "mic_gate")
+           "apps", "app", "setups", "setup", "hotkeys", "mic_gate", "seek")
 QR_PX = 200   # the pairing code's size on screen
 
 
