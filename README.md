@@ -36,8 +36,14 @@
   after the ones playing now; *Play all* / *Shuffle all* queue a whole category, *Up
   next* shows what's coming (*Clear* empties it). *Random*, *Again* (the last sound)
   and *Save replay* (the last seconds you heard, as a new sound). A pad shows its hotkey,
-  length, FX and Loop; the ■ on a playing pad stops just that sound; *My order* / *Most
-  played* sorts them. A tap on the volume opens a slider. A warning shows while others
+  length, FX and Loop; the ■ on a playing pad stops just that sound; switch between a grid and
+  a list, search names, categories or hotkeys, and sort by *My order*, *A–Z* or
+  *Most played*. With a compatible board, *Newest* uses the actual order sounds
+  were added and *Follow PC* mirrors the desktop sort. *Sync category* links
+  the phone and PC category until you turn it off or reload.
+  Tap the playback summary to see every playing and queued sound. On newer
+  boards, pause, resume or seek one pad, move queued sounds up or down, play
+  one now or remove it. A tap on the volume opens a slider. A warning shows while others
   can't hear your sounds yet (needs a newer Onion Board).
 - **Radio:** play and stop the radio, your *Favorites*, *Recent* and *Popular*
   stations or a search, a random station, star a station, *Live* (others hear the

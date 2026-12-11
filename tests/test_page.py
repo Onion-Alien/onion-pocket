@@ -114,3 +114,41 @@ def test_new_pad_and_voice_controls_use_only_actions_the_page_already_has():
     assert '"?set=" + v' in page.SCRIPT
     for action in ("stop", "volume", "radio_volume", "say", "voice", "setup", "mode"):
         assert action in addon.ACTIONS
+
+
+def test_pad_orders_follow_the_board_and_keep_ties_in_custom_order():
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if not (node := shutil.which("node")):
+        pytest.skip("no Node.js here")
+    js = page.SCRIPT
+    code = js[js.index("function num("):js.index("function q(")]
+    code += js[js.index("function currentSort("):js.index("function drawPads(")]
+    code += """
+const assert = require("node:assert/strict");
+let st = {pad_sort: "name"}, sortBy = "pc";
+const pads = [
+  {name:"Zoom", name_rank:2, newest_rank:1, plays:3},
+  {name:"alpha", name_rank:1, newest_rank:2, plays:3},
+  {name:"Beta", name_rank:0, newest_rank:0, plays:6}
+];
+function names() {
+  const rows = pads.slice();
+  orderPads(rows, currentSort());
+  return rows.map(s => s.name);
+}
+assert.deepEqual(names(), ["Beta", "alpha", "Zoom"]);
+st.pad_sort = "newest";
+assert.deepEqual(names(), ["Beta", "Zoom", "alpha"]);
+st.pad_sort = "custom";
+assert.deepEqual(names(), ["Zoom", "alpha", "Beta"]);
+sortBy = "plays";
+assert.deepEqual(names(), ["Beta", "Zoom", "alpha"]);
+sortBy = "name";
+pads.forEach(s => delete s.name_rank);
+assert.deepEqual(names(), ["alpha", "Beta", "Zoom"]);
+"""
+    subprocess.run([node, "-e", code], check=True, timeout=60)

@@ -112,6 +112,15 @@ h1 em { font-style:normal; font-weight:600; background:linear-gradient(90deg,
 #find::placeholder { color:var(--dim); }
 #find:focus { outline:none; border-color:#7c5cff99; }
 .tools.hide { display:none; }
+#asort { width:auto; flex:none; color:var(--text);
+  background:var(--panel2); border:1px solid var(--line);
+  font:600 14px system-ui; padding:0 7px; border-radius:12px; color-scheme:dark; }
+#layout { font-size:14px; min-width:54px; }
+@media (max-width:359px) {
+  .tools { gap:4px; }
+  #find { padding:8px 6px; font-size:14px; }
+  #asort { padding:0 3px; }
+}
 .chips { display:flex; gap:7px; overflow-x:auto; padding:12px 0 6px;
   scrollbar-width:none; }
 .chips::-webkit-scrollbar { display:none; }
@@ -528,6 +537,41 @@ STYLE += """
   justify-content:center; }
 .pstop::before { content:""; width:12px; height:12px; border-radius:3px; background:#fff; }
 .pad.playing + .pstop { display:flex; }
+.pad.playing .progress { position:absolute; left:0; bottom:0; height:5px;
+  background:#fff; width:var(--progress); }
+.pad.paused .eq i { animation:none; height:100%; }
+.pad.paused .eq i:last-child { display:none; }
+main.list { grid-template-columns:minmax(0, 1fr); gap:9px; }
+.list .pad { aspect-ratio:auto; min-height:66px; padding:10px 14px;
+  border-radius:14px; justify-content:center; gap:5px; }
+.list .pad.playing { padding-left:52px; padding-right:40px; }
+.list .pstop { top:calc(50% - 19px); left:7px; }
+.list .pad .eq { top:calc(50% - 8px); }
+.list .pad .marks { position:static; }
+.list .pad .marks:empty { display:none; }
+.list .pad .nm { display:block; overflow-wrap:anywhere; }
+.list .foot { margin:0; gap:10px; }
+.list .count { flex:none; }
+#open-player { display:flex; align-items:center; flex:1; min-width:0; gap:9px;
+  text-align:left; padding:6px 12px; background:var(--panel); }
+#player { width:min(94vw, 460px); max-height:82vh; border:1px solid var(--line);
+  border-radius:22px; background:var(--panel); color:var(--text); padding:0 14px 14px; }
+#player::backdrop { background:#060511bd; }
+#player > .row { position:sticky; top:0; background:var(--panel); z-index:1;
+  align-items:center; justify-content:space-between; font-size:19px; padding:12px 0; }
+#player-error { color:var(--warn); }
+#player-error:empty { display:none; }
+#player .kicker { color:var(--ok); margin:12px 0 4px; }
+.track { padding:10px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.track .row { gap:5px; align-items:center; }
+.track b { flex:1; min-width:0; }
+.track button { font-size:14px; padding:7px 10px; }
+.track input, #waiting-list .row { margin-top:8px; }
+#waiting-list button { flex:auto; padding:6px; }
+@media (max-height:640px) { header { position:static; } }
+@media (max-width:359px), (max-height:500px) {
+  .acts { overflow-x:auto; flex-wrap:nowrap; }
+}
 #areplay::before { content:""; display:inline-block; width:10px; height:10px; margin-right:6px;
   border-radius:50%; background:var(--bad); }
 .banner { margin:4px 16px 8px; padding:10px 12px; border-radius:12px; color:#ffe2a8;
@@ -703,8 +747,12 @@ let view = "pads", st = {}, knobs = null, modes = null;
 let rlist = "", rquery = "", rpoll = 0, rtries = 0, rtimer = 0;
 let queueMode = false, voices = null, voiceOff = false, setups = null;
 let apps = null, appsOff = false;   // the Apps tab's programs; off: switched off on the PC
-let simples = null, voiceSecs = 0, mostPlayed = false;
-try { mostPlayed = localStorage.getItem("ob-sort") === "plays"; } catch (e) {}
+let simples = null, voiceSecs = 0, sortBy = "pc", listView = false, revision = null;
+try {
+  sortBy = localStorage.getItem("ob-sort") ?? "pc";
+  if (!sortBy) { sortBy = "custom"; }
+  listView = localStorage.getItem("ob-view") === "list";
+} catch (e) {}
 const held = {};       // control id -> until when the status mustn't move it (a thumb on it)
 const QUICK = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const SIGNED = {signed};   // the board checks signatures: the key never goes over the Wi-Fi
@@ -927,6 +975,14 @@ function q(v) { return encodeURIComponent(v); }
 function color(c) { return /^#[0-9a-fA-F]{3,8}$/.test(c || "") ? c : ""; }
 
 // ------------------------------------------------------------------ pads
+let syncCategory = false;
+function followCategory() {
+  if (syncCategory && cat !== st.category && (!st.category || cats.includes(st.category))) {
+    cat = st.category || ""; drawChips(); drawPads();
+    $("chips").querySelector(".sel")?.scrollIntoView({block: "nearest", inline: "nearest"});
+  }
+}
+
 function drawChips() {
   const box = $("chips");
   box.replaceChildren();
@@ -939,7 +995,10 @@ function drawChips() {
     n.textContent = String(name ? sounds.filter((s) => (s.categories || []).includes(name)).length
                                 : sounds.length);
     b.appendChild(n);
-    b.addEventListener("click", () => { cat = name; drawChips(); drawPads(); drawActs(); });
+    b.addEventListener("click", () => {
+      cat = name; drawChips(); drawPads(); drawActs();
+      if (syncCategory) { send("category?name=" + q(name)).then(status, status); }
+    });
     box.appendChild(b);
   }
 }
@@ -977,10 +1036,28 @@ function emptyCard(big, title, text) {
   return p;
 }
 
+function currentSort() {
+  return sortBy === "pc" ? (st.pad_sort || "custom") : sortBy;
+}
+
+function orderPads(rows, how) {
+  if (how === "plays") { rows.sort((a, b) => num(b.plays, 0) - num(a.plays, 0)); }
+  if (how === "name") {
+    rows.sort((a, b) => a.name_rank !== undefined ? a.name_rank - b.name_rank :
+      a.name.localeCompare(b.name, undefined, {sensitivity: "accent"}));
+  }
+  if (how === "newest" && rows[0]?.newest_rank !== undefined) {
+    rows.sort((a, b) => a.newest_rank - b.newest_rank);
+  }
+}
+
 function drawPads() {
   const grid = $("pads");
   grid.replaceChildren();
-  $("tools").classList.toggle("hide", sounds.length < 13);
+  $("tools").classList.toggle("hide", !key || (!sounds.length && !query));
+  grid.classList.toggle("list", listView);
+  $("layout").textContent = listView ? "Grid" : "List";
+  $("layout").setAttribute("aria-label", listView ? "Show grid" : "Show list");
   if (!key) {
     grid.appendChild(emptyCard("\\u{1F4F7}", "Pair this phone",
       "On the PC: Onion Board, Settings, Remote, Onion Pocket. Scan the code there " +
@@ -989,7 +1066,8 @@ function drawPads() {
   }
   const qy = query.trim().toLowerCase();
   const shown = sounds.filter((s) => (!cat || (s.categories || []).includes(cat))
-                                     && (!qy || (s.name || "").toLowerCase().includes(qy)));
+      && (!qy || [s.name, prettyKey(s.hotkey), ...(s.categories || [])]
+        .some(t => t && t.toLowerCase().includes(qy))));
   if (!shown.length) {
     grid.appendChild(sounds.length
       ? emptyCard("\\u{1F50D}", "Nothing here", qy ? "No sound matches that search."
@@ -997,7 +1075,7 @@ function drawPads() {
       : emptyCard("\\u{1F3B5}", "No sounds yet", "Add some in Onion Board on the PC."));
     return;
   }
-  if (mostPlayed) { shown.sort((a, b) => num(b.plays, 0) - num(a.plays, 0)); }
+  orderPads(shown, currentSort());
   for (const s of shown) {
     const b = document.createElement("button");
     b.className = "pad" + (playing.has(s.id) ? " playing" : "");
@@ -1019,7 +1097,10 @@ function drawPads() {
     const key = prettyKey(s.hotkey), len = fmtLen(s.duration);
     if (key) { foot.appendChild(piece("span", "badge hk", key)); }
     if (len) { foot.appendChild(piece("span", "len", len)); }
-    b.append(marks, eq, n, foot);
+    if (listView && s.plays !== undefined) {
+      foot.appendChild(piece("span", "count", s.plays + (s.plays === 1 ? " play" : " plays")));
+    }
+    b.append(marks, eq, n, foot, piece("span", "progress", ""));
     b.addEventListener("click", () => play(s.id, b));
     const stop = piece("button", "pstop", "");
     stop.setAttribute("aria-label", "Stop " + s.name);
@@ -1028,11 +1109,16 @@ function drawPads() {
     wrap.append(b, stop);
     grid.appendChild(wrap);
   }
+  markPlaying();
 }
 
 function markPlaying() {
   for (const b of document.querySelectorAll(".pad")) {
-    b.classList.toggle("playing", playing.has(b.dataset.id));
+    const id = b.dataset.id;
+    b.classList.toggle("playing", playing.has(id));
+    b.classList.toggle("paused", !!st.paused || (st.paused_ids || []).includes(id));
+    const progress = Math.min(1, Math.max(0, num(st.playing_progress?.[id], 0)));
+    b.style.setProperty("--progress", (progress * 100) + "%");
   }
 }
 
@@ -1044,11 +1130,11 @@ async function play(id, b) {
       const a = await api("queue?id=" + q(id));
       say("");
       if (a.playing) { playing.add(id); markPlaying(); }
-      st.queue = a.queue || []; drawQueue();
+      st.queue = a.queue || []; drawQueue(); status();
       return;
     }
     await api("play?id=" + q(id));
-    say(""); playing.add(id); markPlaying();
+    say(""); playing.add(id); markPlaying(); drawQueue(); status();
   } catch (e) {}
 }
 
@@ -1061,9 +1147,15 @@ function drawActs() {
   $("arandom").hidden = !can("random");
   $("alast").hidden = !can("last");
   $("areplay").hidden = !can("replay");
-  $("asort").hidden = !sounds.some((s) => s.plays !== undefined);
-  press($("asort"), mostPlayed);
-  $("asort").textContent = mostPlayed ? "Most played" : "My order";
+  $("sort-pc").disabled = !st.pad_sort;
+  $("sort-newest").disabled = sounds[0]?.newest_rank === undefined;
+  $("sort-plays").disabled = !sounds.some((s) => s.plays !== undefined);
+  $("asort").value = sortBy;
+  if (!$("asort").value || $("asort").selectedOptions[0].disabled) {
+    $("asort").value = "custom";
+  }
+  $("sync-cat").hidden = !can("category") || st.category === undefined || !cats.length;
+  press($("sync-cat"), syncCategory);
   if (!queue && queueMode) { queueMode = false; }
   press($("qmode"), queueMode);
   $("qmode").textContent = queueMode ? "Tap: queue it" : "Tap: play now";
@@ -1073,18 +1165,118 @@ function drawActs() {
 
 function drawQueue() {
   const list = st.queue || [];
-  $("upnext").hidden = !list.length;
-  $("qlist").textContent = list.slice(0, 3).map((s) => s.name).join(", ") +
-                           (list.length > 3 ? " +" + (list.length - 3) : "");
+  $("upnext").hidden = !list.length && !playing.size;
+  $("qclear").hidden = !list.length || !can("queue");
+  $("summary").textContent = list.length ? "Up next · " + list.length :
+    (st.paused ? "Paused" : "Playing") + " · " + playing.size;
+  $("qlist").textContent = list.length ? list[0].name :
+    sounds.find(s => playing.has(s.id))?.name || "";
+  if ($("player").open) { drawPlayer(); }
+}
+
+async function playerAction(path) {
+  $("player-error").textContent = "";
+  try { await send(path); }
+  catch (e) { $("player-error").textContent = e.message; }
+  await status();
+}
+
+function playerButton(box, label, name, path, disabled = false) {
+  const b = piece("button", "", label);
+  b.setAttribute("aria-label", label + " " + name);
+  b.disabled = disabled;
+  b.addEventListener("click", () => {
+    b.disabled = true;
+    playerAction(path).finally(() => { b.disabled = disabled; });
+  });
+  box.appendChild(b);
+}
+
+function drawPlayer() {
+  const now = $("playing-list"), next = $("waiting-list");
+  const ids = [...playing], waiting = st.queue || [];
+  const signature = JSON.stringify([ids, st.paused_ids, revision]);
+  if (now.dataset.signature !== signature) {
+    now.dataset.signature = signature;
+    now.replaceChildren();
+    if (ids.length) { now.appendChild(piece("h3", "kicker", "Now playing")); }
+    for (const id of ids) {
+      const sound = sounds.find(s => s.id === id);
+      if (!sound) { continue; }
+      const row = piece("div", "track", "");
+      const actions = piece("div", "row", "");
+      actions.appendChild(piece("b", "", sound.name));
+      if (can("pause") && st.paused_ids) {
+        const paused = st.paused_ids.includes(id);
+        playerButton(actions, paused ? "Resume" : "Pause", sound.name,
+          "pause?id=" + q(id) + "&on=" + (paused ? "0" : "1"));
+      }
+      playerButton(actions, "Stop", sound.name, "stop?id=" + q(id));
+      row.appendChild(actions);
+      if (can("seek") && st.paused_ids && st.playing_progress?.[id] !== undefined) {
+        const bar = document.createElement("input");
+        bar.type = "range"; bar.min = 0; bar.max = 1000;
+        bar.dataset.id = id;
+        bar.setAttribute("aria-label", "Seek " + sound.name);
+        bar.addEventListener("input", () => hold("seek-" + id, 3000));
+        bar.addEventListener("change", () => playerAction(
+          "seek?id=" + q(id) + "&at=" + Number(bar.value) / 1000));
+        row.appendChild(bar);
+      }
+      now.appendChild(row);
+    }
+  }
+  for (const bar of now.querySelectorAll("input")) {
+    const id = bar.dataset.id;
+    if (free("seek-" + id)) { bar.value = Math.round(1000 * st.playing_progress[id]); }
+  }
+  const key = JSON.stringify([st.queue_revision, waiting]);
+  if (next.dataset.signature !== key) {
+    next.dataset.signature = key;
+    next.replaceChildren();
+    if (waiting.length) { next.appendChild(piece("h3", "kicker", "Up next · " + waiting.length)); }
+    waiting.forEach((s, i) => {
+      const row = piece("div", "track", "");
+      row.appendChild(piece("b", "", (i + 1) + ". " + s.name));
+      if (st.queue_revision && can("queue")) {
+        const actions = piece("div", "row", "");
+        const path = "queue?revision=" + q(st.queue_revision) + "&index=" + i +
+                     "&id=" + q(s.id) + "&edit=";
+        playerButton(actions, "Play now", s.name, path + "play");
+        playerButton(actions, "Up", s.name, path + "up", !i);
+        playerButton(actions, "Down", s.name, path + "down", i === waiting.length - 1);
+        playerButton(actions, "Remove", s.name, path + "remove");
+        row.appendChild(actions);
+      }
+      next.appendChild(row);
+    });
+  }
+  if (!ids.length && !waiting.length) { $("player").close(); }
 }
 
 function buildPads() {
   $("qmode").addEventListener("click", () => { queueMode = !queueMode; drawActs(); });
-  $("asort").addEventListener("click", () => {
-    mostPlayed = !mostPlayed;
-    try { localStorage.setItem("ob-sort", mostPlayed ? "plays" : ""); } catch (e) {}
-    drawActs(); drawPads();
+  $("asort").addEventListener("change", e => {
+    sortBy = e.target.value;
+    try { localStorage.setItem("ob-sort", sortBy); } catch (e) {}
+    drawPads();
   });
+  $("layout").addEventListener("click", () => {
+    listView = !listView;
+    try { localStorage.setItem("ob-view", listView ? "list" : "grid"); } catch (e) {}
+    drawPads();
+  });
+  $("sync-cat").addEventListener("click", () => {
+    syncCategory = !syncCategory;
+    followCategory();
+    drawActs();
+  });
+  $("open-player").addEventListener("click", () => {
+    $("player-error").textContent = "";
+    $("player").showModal();
+    drawPlayer();
+  });
+  $("close-player").addEventListener("click", () => $("player").close());
   for (const [id, shuffle] of [["qall", false], ["qshuf", true]]) {
     $(id).addEventListener("click", () => {
       if (!cat) { return; }
@@ -1679,9 +1871,20 @@ function buildRadio() {
 }
 
 // ------------------------------------------------------------------ status, start
+let statusRequest = 0, latestStatus = 0;
 async function status(options = {}) {
   try {
-    st = await api("status", false, options?.signal);
+    const request = ++statusRequest;
+    const next = await api("status?pads=1", false, options?.signal);
+    if (request < latestStatus) { return true; }
+    latestStatus = request;
+    const previousSort = currentSort();
+    st = next;
+    if (st.library_revision && st.library_revision !== revision) {
+      await loadLibrary(options.signal);
+      if (request < latestStatus) { return true; }
+    } else if (previousSort !== currentSort()) { drawPads(); }
+    followCategory();
     if ($("dive-board-version") && st.version) {
       $("dive-board-version").textContent = "Board v" + st.version;
     }
@@ -1711,6 +1914,20 @@ async function status(options = {}) {
   } catch (e) { fault(e); return false; }
 }
 
+let libraryRequest = 0;
+async function loadLibrary(signal) {
+  const request = ++libraryRequest;
+  const data = await api("sounds?orders=1", false, signal);
+  const legacy = Array.isArray(data);
+  const names = legacy ? await api("categories", false, signal) : data.categories;
+  if (request !== libraryRequest) { return; }
+  sounds = legacy ? data : data.sounds;
+  revision = data.library_revision || null;
+  cats = names || [];
+  if (cat && !cats.includes(cat)) { cat = ""; }
+  drawChips(); drawPads();
+}
+
 async function load(options = {}) {
   attempts++;
   if (!key) {
@@ -1719,12 +1936,8 @@ async function load(options = {}) {
     return false;
   }
   try {
-    const [list, names] = await Promise.all([
-      api("sounds", false, options?.signal), api("categories", false, options?.signal)]);
-    sounds = list || [];
-    cats = names || [];
-    if (cat && !cats.includes(cat)) { cat = ""; }
-    say(""); drawChips(); drawPads();
+    await loadLibrary(options.signal);
+    say("");
     if (!await status(options)) { return false; }
     if (view === "radio") { loadStations(); }
     if (view === "sound") { loadSound(); }
@@ -1875,8 +2088,16 @@ BODY = """<!doctype html>
   </div>
   <div id="padhead">
     <div id="tools" class="tools hide">
-      <input id="find" type="search" placeholder="Search sounds" aria-label="Search sounds"
+      <input id="find" type="search" placeholder="Search" aria-label="Search sounds"
         autocomplete="off" enterkeyhint="search">
+      <select id="asort" aria-label="Sort sounds">
+        <option id="sort-pc" value="pc">Follow PC</option>
+        <option value="custom">My order</option>
+        <option value="name">A–Z</option>
+        <option id="sort-newest" value="newest">Newest</option>
+        <option id="sort-plays" value="plays">Most played</option>
+      </select>
+      <button id="layout">List</button>
     </div>
     <div id="chips" class="chips" hidden></div>
     <div id="acts" class="chips acts" hidden>
@@ -1892,11 +2113,12 @@ BODY = """<!doctype html>
         title="Play every sound here in a random order">&#x1F500; Shuffle all</button>
       <button id="areplay" class="chip" hidden
         title="Save the last seconds you heard as a new sound">Save replay</button>
-      <button id="asort" class="chip" hidden
-        title="Your own order, or the sounds you play most first">My order</button>
+      <button id="sync-cat" class="chip toggle" hidden>Sync category</button>
     </div>
-    <div id="upnext" class="upnext" hidden><span class="kicker">Up next</span>
-      <span id="qlist"></span><button id="qclear" class="chip">Clear</button></div>
+    <div id="upnext" class="upnext" hidden>
+      <button id="open-player"><span id="summary" class="kicker"></span>
+        <span id="qlist"></span><span aria-hidden="true">›</span></button>
+      <button id="qclear" class="chip">Clear</button></div>
   </div>
 </header>
 <div id="msg" role="status"></div>
@@ -1915,6 +2137,13 @@ BODY = """<!doctype html>
     aria-label="Full diagnostic report"></textarea>
   <div class="error-footer"><button id="error-copy">Copy report</button>
     <span id="copy-status" role="status"></span></div>
+</dialog>
+<dialog id="player" aria-labelledby="player-title">
+  <div class="row"><strong id="player-title">Playback</strong>
+    <button id="close-player" class="chip">Done</button></div>
+  <p id="player-error" role="status"></p>
+  <div id="playing-list"></div>
+  <div id="waiting-list"></div>
 </dialog>
 <main id="pads"></main>
 
