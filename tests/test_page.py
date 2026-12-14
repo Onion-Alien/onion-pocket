@@ -152,3 +152,37 @@ pads.forEach(s => delete s.name_rank);
 assert.deepEqual(names(), ["alpha", "Beta", "Zoom"]);
 """
     subprocess.run([node, "-e", code], check=True, timeout=60)
+
+
+def test_deck_only_resolves_known_controls_and_current_sounds():
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if not (node := shutil.which("node")):
+        pytest.skip("no Node.js here")
+    js = page.SCRIPT
+    code = js[js.index("const deckActions"):js.index("function syncDeck(")]
+    code = """
+const assert = require("node:assert/strict");
+const can = a => ["stop", "volume", "play"].includes(a);
+const sounds = [{id:"a", name:"Bell"}], color = c => c;
+""" + code + """
+const defaults = {rows:4, cols:3, slots:{}};
+for (const raw of ["broken", "null", ...[0, 9, 2.5, "3"].map(rows =>
+    JSON.stringify({rows, cols:1, slots:{}}))]) {
+  assert.deepEqual(readDeck(raw), defaults);
+}
+deck = readDeck(JSON.stringify({rows:8, cols:1, slots:{
+  "0:0":"sound:a", "1:0":"stop", "2:0":"pause", "3:0":"volume?step=up",
+  "4:0":"stop?id=a", "5:0":"sound:removed", "6:0":"arbitrary", "7:0":42
+}}));
+assert.equal(deckItem("0:0").label, "Bell");
+assert.equal(deckItem("1:0").path, "stop");
+assert.equal(deckItem("3:0").path, "volume?step=up");
+for (const r of [2, 4, 5, 6, 7]) { assert.ok(!deckItem(r + ":0")); }
+sounds.pop();
+assert.ok(!deckItem("0:0"));
+"""
+    subprocess.run([node, "-e", code], check=True, timeout=180)

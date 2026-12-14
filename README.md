@@ -31,6 +31,12 @@
 
 ## What your phone can do
 
+- **Stream Deck:** tap *Deck* (the nine-square icon) for a grid of shortcuts.
+  Tap a **+** to assign a sound or control. Use *Edit* to replace or clear keys
+  and choose 1–8 rows and 1–8 columns. Tap *Done* to play. Sounds on the deck
+  play immediately even when Pads is in queue mode. Larger grids scroll.
+  This browser remembers the layout for this board address, including keys
+  hidden when you shrink the grid.
 - **Pads:** tap to play, by category or search, *Stop all*, *Pause*, the volume, and
   *Live / Muted* (mute you for everyone). *Tap: queue it* makes a tap play that sound
   after the ones playing now; *Play all* / *Shuffle all* queue a whole category, *Up

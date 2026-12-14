@@ -603,6 +603,97 @@ body.volopen main, body.volopen .view { padding-bottom:calc(222px + var(--safe-b
 }
 """
 
+STYLE += """
+/* Pocket surfaces and sound pads */
+:root { --bg:#0c0d15; --panel:#191b28; --panel2:#242638; --dim:#b6b8d0;
+  --line:#ffffff1c; --accent:#9475ff; --pink:#ff7abd; }
+header { background:linear-gradient(155deg,#211b39,var(--bg) 70%); }
+h1 { letter-spacing:-.5px; }
+.brand { gap:8px; }
+.brand svg { width:36px; height:36px; }
+.state { font-size:11px; }
+#deck-open { display:flex; align-items:center; gap:6px; padding:0 10px; font-weight:650;
+  background:#30294c; color:#dbd1ff; border:1px solid #584982; }
+#deck-open svg { width:16px; height:16px; filter:none; fill:currentColor; }
+#live { border-radius:12px; padding:0 10px; }
+@media(max-width:370px) {
+  #deck-open span { display:none; }
+  h1 { font-size:16px; }
+  .brand { gap:6px; }
+}
+.quick button.sel, .seg button.sel, .go, .chip.sel, #deck-edit {
+  background:#c4b5ff; color:#1c1537; box-shadow:none; font-weight:700; }
+.acts { flex-wrap:nowrap; overflow-x:auto; padding-top:5px; }
+.acts .chip { font-size:13px; padding:6px 8px; border-radius:10px; }
+@media(max-width:379px) {
+  .acts { gap:4px; }
+  .acts .chip { font-size:12px; padding:5px; }
+  #areplay::before { display:none; }
+}
+.dock { background:#10111af7; }
+#stop { background:#b91f49; box-shadow:inset 0 1px #ff7897; }
+.tab.sel { background:#30294c; color:#ded6ff; }
+.pad { border-radius:16px; width:100%; min-height:114px;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 38%,#10121d),#151622 90%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 54%,#242537); }
+.pad::before { background:linear-gradient(120deg,#ffffff09,transparent); }
+.pad.playing { box-shadow:inset 0 0 0 2px var(--c),0 3px 18px -8px var(--c); }
+.pad .nm { font-size:15px; }
+.pad .marks { left:auto; right:8px; top:9px; }
+.pad .foot { color:#d9daeb; }
+.pad .wave { position:absolute; top:15px; left:11px; height:24px; width:40%;
+  display:flex; align-items:center; gap:5%; }
+.wave i { flex:1; border-radius:4px; background:color-mix(in srgb,var(--c),white 30%); }
+.pad.playing .wave, .list .wave, .pad:has(.badge + .badge) .wave { display:none; }
+.list .pad { border-left:4px solid var(--c); }
+@media(min-width:600px) {
+  main { grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); }
+}
+
+/* Stream Deck */
+.deck-mode header, .deck-mode main, .deck-mode .view, .deck-mode .dock { display:none; }
+.deck-mode #pocket-app { display:flex; flex-direction:column; height:100vh; height:100dvh;
+  padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right))
+    max(10px,var(--safe-b)) max(10px,env(safe-area-inset-left)); }
+#deck { flex:1; display:flex; flex-direction:column; gap:10px; min-height:180px; }
+.deck-bar, #deck-size { display:flex; gap:10px; align-items:center; }
+.deck-bar strong { flex:1; font-size:17px; }
+#deck-state { font-size:13px; color:var(--dim); }
+#deck-back { font-size:28px; padding:0; width:42px; }
+#deck-edit { min-width:65px; }
+#deck-size { justify-content:center; gap:18px; }
+#deck-size select { font:inherit; background:var(--panel2); color:var(--text);
+  border:1px solid var(--line);
+  border-radius:10px; padding:8px; min-height:42px; }
+#keys { flex:1; min-height:0; display:grid; overflow:auto; gap:8px; padding:3px;
+  grid-template-columns:repeat(var(--cols),minmax(66px,1fr));
+  grid-template-rows:repeat(var(--rows),minmax(74px,1fr)); }
+.key { position:relative; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:6px; min-width:0; padding:4px; border-radius:16px;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--c) 34%,#151622),#151622 95%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 62%,#252738),inset 0 -4px #0003;
+  font-weight:650; font-size:clamp(13px,min(14vw / var(--cols),12dvh / var(--rows)),20px); }
+.key svg { width:45%; height:35%; max-height:64px; stroke:color-mix(in srgb,var(--c),white 25%);
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+.key span { max-width:100%; overflow-wrap:anywhere; line-height:1.15; display:-webkit-box;
+  -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.key.vacant { --c:#767693; background:#171925; border:1px dashed #535572; box-shadow:none; }
+.vacant svg { max-height:24px; }
+.key.sounding { box-shadow:inset 0 0 0 3px white; }
+.editing .key:not(.vacant)::after { content:"✎"; position:absolute; top:3px; right:7px; }
+#slot-dialog { color:var(--text); background:var(--panel); width:min(94vw,460px);
+  border:1px solid var(--line); border-radius:20px; padding:14px; }
+#slot-dialog[open] { display:flex; flex-direction:column; max-height:88dvh; gap:10px; }
+#slot-dialog::backdrop { background:#04050bcc; backdrop-filter:blur(6px); }
+#clear-slot { color:#ff9ab0; }
+#slot-search { background:var(--bg); border:1px solid var(--line); border-radius:12px;
+  color:var(--text); font:inherit; font-size:16px; padding:11px; min-height:44px; }
+#choices { overflow:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#choices h3 { grid-column:1/-1; font-size:14px; margin:6px 0; color:var(--dim); }
+#choices button { text-align:left; overflow-wrap:anywhere; border-left:4px solid var(--c); }
+#choices [aria-pressed=true] { background:#473d70; }
+"""
+
 INTRO = """
 <div id="dive" aria-label="Onion Pocket opening animation">
   <div class="dive-logo">{intro-logo}<span>Onion <em>Pocket</em></span></div>
@@ -832,7 +923,11 @@ function stored() { try { return localStorage.getItem("ob-key") || ""; }
                     catch (e) { return ""; } }
 
 function say(text) { $("msg").textContent = text || ""; }
-function state(cls, text) { $("dot").className = "dot " + cls; $("state").textContent = text; }
+function state(cls, text) {
+  $("dot").className = "dot " + cls; $("state").textContent = text;
+  $("deck-open").hidden = !key;
+  if (cls !== "on") { $("deck-state").textContent = "Offline"; }
+}
 
 const BUILD = {build};
 // what the board offers this page (an older board lacks the newer ones): no button for the rest
@@ -1100,6 +1195,19 @@ function drawPads() {
     if (listView && s.plays !== undefined) {
       foot.appendChild(piece("span", "count", s.plays + (s.plays === 1 ? " play" : " plays")));
     }
+    if (!listView) {
+      const wave = piece("span", "wave", "");
+      wave.setAttribute("aria-hidden", "true");
+      let seed = 1;
+      for (const ch of String(s.id)) { seed = (seed * 31 + ch.charCodeAt(0)) >>> 0; }
+      for (let i = 0; i < 10; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const bar = piece("i", "", "");
+        bar.style.height = (20 + seed % 81) + "%";
+        wave.append(bar);
+      }
+      b.append(wave);
+    }
     b.append(marks, eq, n, foot, piece("span", "progress", ""));
     b.addEventListener("click", () => play(s.id, b));
     const stop = piece("button", "pstop", "");
@@ -1113,6 +1221,7 @@ function drawPads() {
 }
 
 function markPlaying() {
+  syncDeck();
   for (const b of document.querySelectorAll(".pad")) {
     const id = b.dataset.id;
     b.classList.toggle("playing", playing.has(id));
@@ -1122,11 +1231,11 @@ function markPlaying() {
   }
 }
 
-async function play(id, b) {
+async function play(id, b, enqueue = queueMode) {
   if (navigator.vibrate) { navigator.vibrate(12); }
   b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
   try {
-    if (queueMode) {
+    if (enqueue) {
       const a = await api("queue?id=" + q(id));
       say("");
       if (a.playing) { playing.add(id); markPlaying(); }
@@ -1926,6 +2035,8 @@ async function loadLibrary(signal) {
   cats = names || [];
   if (cat && !cats.includes(cat)) { cat = ""; }
   drawChips(); drawPads();
+  if (!$("deck").hidden) { drawDeck(); }
+  if ($("slot-dialog").open) { drawChoices(); }
 }
 
 async function load(options = {}) {
@@ -1953,6 +2064,170 @@ async function load(options = {}) {
 function poll() {
   clearInterval(timer);
   if (document.visibilityState === "visible" && key) { timer = setInterval(status, 2000); }
+}
+
+// Slots use row and column coordinates so resizing never moves or deletes a key.
+const deckActions = [
+  ["stop", "Stop all", "M6 6h12v12H6z", "#ff547c"],
+  ["pause", "Pause", "M8 5v14M16 5v14", "#ffc55e"],
+  ["last", "Play again", "M3 10a9 9 0 1 1 2 8M3 4v6h6", "#ad8aff"],
+  ["random", "Random",
+    "M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3l3-3m6-7 3-2h3m-3-3 3 3-3 3", "#ff91d2"],
+  ["volume?step=down", "Quieter", "M5 12h14", "#50cbff"],
+  ["volume?step=up", "Louder", "M5 12h14M12 5v14", "#50cbff"],
+  ["live?on=toggle", "Mute", "M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6", "#52e6bb"]
+].filter(([path]) => can(path.split("?")[0]));
+function readDeck(raw) {
+  try {
+    const {rows, cols, slots} = JSON.parse(raw);
+    const valid = n => Number.isInteger(n) && n >= 1 && n <= 8;
+    if (valid(rows) && valid(cols) && slots && typeof slots === "object" && !Array.isArray(slots)) {
+      return {rows, cols, slots};
+    }
+  } catch (e) {}
+  return {rows:4, cols:3, slots:{}};
+}
+let deck = readDeck(null), editing = false, selectedSlot;
+function saveDeck() {
+  try { localStorage.setItem("ob-deck", JSON.stringify(deck)); }
+  catch (e) { $("deck-warning").hidden = false; }
+  drawDeck();
+}
+function glyph(path) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const line = document.createElementNS(svg.namespaceURI, "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  line.setAttribute("d", path);
+  svg.append(line);
+  return svg;
+}
+function deckItem(slot) {
+  const value = deck.slots[slot];
+  if (typeof value !== "string") { return null; }
+  if (value.startsWith("sound:")) {
+    const s = sounds.find(s => String(s.id) === value.slice(6));
+    return s && {id:s.id, label:s.name, tint:color(s.color),
+      icon:"M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"};
+  }
+  const action = deckActions.find(([path]) => path === value);
+  if (action) {
+    const [path, label, icon, tint] = action;
+    return {path, label, icon, tint};
+  }
+}
+function syncDeck() {
+  if ($("deck").hidden) { return; }
+  $("deck-state").textContent = !$("dot").classList.contains("on") ? "Offline" :
+    (st.live ? "Live" : "Muted");
+  for (const b of $("keys").children) {
+    b.classList.toggle("sounding", playing.has(b.dataset.id));
+    if (b.dataset.path === "pause") {
+      b.lastChild.textContent = st.paused ? "Resume" : "Pause";
+      b.firstChild.firstChild.setAttribute("d", st.paused ? "M6 4l13 8-13 8z" : "M8 5v14M16 5v14");
+    }
+    if (b.dataset.path === "live?on=toggle") {
+      b.lastChild.textContent = st.live ? "Mute" : "Go live";
+    }
+  }
+}
+function drawDeck() {
+  const grid = $("keys");
+  grid.replaceChildren();
+  grid.style.setProperty("--cols", deck.cols);
+  grid.style.setProperty("--rows", deck.rows);
+  $("deck-size").hidden = !editing;
+  $("deck-edit").textContent = editing ? "Done" : "Edit";
+  $("deck-edit").setAttribute("aria-pressed", String(editing));
+  grid.classList.toggle("editing", editing);
+  for (let r = 0; r < deck.rows; r++) {
+    for (let c = 0; c < deck.cols; c++) {
+      const slot = r + ":" + c, item = deckItem(slot);
+      const b = piece("button", "key", "");
+      const label = "Slot " + (r * deck.cols + c + 1);
+      if (item) {
+        b.style.setProperty("--c", item.tint || "var(--accent)");
+        b.append(glyph(item.icon), piece("span", "", item.label));
+        if (item.id !== undefined) { b.dataset.id = item.id; }
+        else { b.dataset.path = item.path; }
+      } else {
+        b.classList.add("vacant");
+        b.append(glyph("M5 12h14M12 5v14"));
+        b.setAttribute("aria-label", "Assign " + label);
+        if (deck.slots[slot]) { b.append(piece("span", "", "Unavailable")); }
+      }
+      b.addEventListener("click", () => {
+        if (editing || !item) {
+          selectedSlot = slot;
+          $("slot-title").textContent = label;
+          $("clear-slot").hidden = !deck.slots[slot];
+          $("slot-search").value = "";
+          drawChoices();
+          $("slot-dialog").showModal();
+        } else if (item.id !== undefined) {
+          play(item.id, b, false);
+        } else {
+          api(item.path).then(() => { say(""); status(); }, () => {});
+        }
+      });
+      grid.append(b);
+    }
+  }
+  syncDeck();
+}
+function assignSlot(value) {
+  if (value) { deck.slots[selectedSlot] = value; }
+  else { delete deck.slots[selectedSlot]; }
+  $("slot-dialog").close();
+  saveDeck();
+}
+function drawChoices() {
+  const list = $("choices"), query = $("slot-search").value.trim().toLowerCase();
+  list.replaceChildren();
+  function group(title, items) {
+    const matches = items.filter(([, name]) => name.toLowerCase().includes(query));
+    if (!matches.length) { return; }
+    list.append(piece("h3", "", title));
+    for (const [value, name, tint] of matches) {
+      const b = piece("button", "", name);
+      b.style.setProperty("--c", tint || "var(--accent)");
+      press(b, deck.slots[selectedSlot] === value);
+      b.onclick = () => assignSlot(value);
+      list.append(b);
+    }
+  }
+  group("Controls", deckActions.map(([path, label, , tint]) =>
+    [path, path.startsWith("live?") ? "Live / mute" :
+      path === "pause" ? "Pause / resume" : label, tint]));
+  group("Sounds", sounds.map(s => ["sound:" + s.id, s.name, color(s.color)]));
+  if (!list.children.length) { list.append(piece("p", "", "No matches")); }
+  list.scrollTop = 0;
+}
+function buildDeck() {
+  try { deck = readDeck(localStorage.getItem("ob-deck")); } catch (e) {}
+  for (const dimension of ["rows", "cols"]) {
+    const select = $(dimension);
+    for (let i = 1; i <= 8; i++) { select.add(new Option(i, i)); }
+    select.value = deck[dimension];
+    select.onchange = () => { deck[dimension] = Number(select.value); saveDeck(); };
+  }
+  $("deck-open").onclick = () => {
+    document.body.classList.add("deck-mode");
+    $("deck").hidden = false;
+    editing = false;
+    drawDeck();
+    window.scrollTo(0, 0);
+    $("deck-edit").focus();
+  };
+  $("deck-back").onclick = () => {
+    $("deck").hidden = true;
+    document.body.classList.remove("deck-mode");
+    $("deck-open").focus();
+  };
+  $("deck-edit").onclick = () => { editing = !editing; drawDeck(); };
+  $("slot-search").oninput = drawChoices;
+  $("clear-slot").onclick = () => assignSlot(null);
+  $("slot-close").onclick = () => $("slot-dialog").close();
 }
 
 function volume(step) {
@@ -2012,6 +2287,7 @@ function start() {
   for (const name of VIEWS) {
     $("tab-" + name).addEventListener("click", () => show(name));
   }
+  buildDeck();
   buildPads();
   buildVolume();
   buildSound();
@@ -2084,6 +2360,12 @@ BODY = """<!doctype html>
       <h1>Onion <em>Pocket</em></h1>
       <div class="state"><span id="dot" class="dot"></span><span id="state">Connecting…</span></div>
     </div>
+    <button id="deck-open" aria-label="Stream Deck" title="Stream Deck" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M0 0h4v4H0zM6 0h4v4H6zM12 0h4v4h-4zM0 6h4v4H0z
+          M6 6h4v4H6zM12 6h4v4h-4zM0 12h4v4H0zM6 12h4v4H6zM12 12h4v4h-4z"/>
+      </svg><span>Deck</span>
+    </button>
     <button id="live" title="Live / Muted: muted, nobody hears your sounds">Live</button>
   </div>
   <div id="padhead">
@@ -2104,7 +2386,7 @@ BODY = """<!doctype html>
       <button id="qmode" class="chip toggle" aria-pressed="false" hidden
         title="Tap a pad to play it after the ones playing now">Tap: play now</button>
       <button id="arandom" class="chip" hidden
-        title="Play a random sound from this category">&#x1F3B2; Random</button>
+        title="Play a random sound from this category">Random</button>
       <button id="alast" class="chip" hidden
         title="Play the last sound again">&#x21BB; Again</button>
       <button id="qall" class="chip" hidden
@@ -2144,6 +2426,29 @@ BODY = """<!doctype html>
   <p id="player-error" role="status"></p>
   <div id="playing-list"></div>
   <div id="waiting-list"></div>
+</dialog>
+<section id="deck" hidden aria-label="Stream Deck">
+  <div class="deck-bar">
+    <button id="deck-back" aria-label="Back to Pocket">‹</button>
+    <strong>Stream Deck</strong><span id="deck-state"></span>
+    <button id="deck-edit">Edit</button>
+  </div>
+  <div id="deck-size" hidden>
+    <label>Rows <select id="rows"></select></label>
+    <label>Columns <select id="cols"></select></label>
+  </div>
+  <small id="deck-warning" hidden>Storage unavailable. Changes last until you reload.</small>
+  <div id="keys"></div>
+</section>
+<dialog id="slot-dialog" aria-labelledby="slot-title">
+  <div class="deck-bar">
+    <strong id="slot-title"></strong>
+    <button id="clear-slot">Clear</button>
+    <button id="slot-close" autofocus>Cancel</button>
+  </div>
+  <input id="slot-search" type="search" placeholder="Find a sound or control"
+    aria-label="Find a sound or control">
+  <div id="choices"></div>
 </dialog>
 <main id="pads"></main>
 
