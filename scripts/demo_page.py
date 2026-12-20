@@ -303,6 +303,10 @@ class Handler(BaseHTTPRequestHandler):
             return {"paused": st["paused"]}
         if action == "replay":
             return {"saved": True}
+        if action == "stop_sounds":
+            st["playing"].clear()
+            st["queue"].clear()
+            return {"stopped": "sounds"}
         if action == "apps":
             return st["apps"]
         if action == "app":

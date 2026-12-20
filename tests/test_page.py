@@ -112,8 +112,19 @@ def test_new_pad_and_voice_controls_use_only_actions_the_page_already_has():
     for used in ("stop?id=", "volume?set", "say?again=1", "&seconds=", "setup?tab="):
         assert used in page.SCRIPT or used == "volume?set"
     assert '"?set=" + v' in page.SCRIPT
-    for action in ("stop", "volume", "radio_volume", "say", "voice", "setup", "mode"):
+    for action in ("stop", "stop_sounds", "volume", "radio_volume", "say", "voice", "setup",
+                   "mode"):
         assert action in addon.ACTIONS
+
+
+def test_stop_sounds_shows_only_on_a_board_that_has_it():
+    """An older board has only Stop all, which turns the voices and the radio off too: the
+    button and the Deck key stay away there instead of doing that."""
+    from fakehost import OLD_ACTIONS
+    assert '$("astop").hidden = !can("stop_sounds")' in page.SCRIPT
+    assert '<button id="astop" class="chip" hidden' in page.BODY
+    assert '["stop_sounds", "Stop sounds"' in page.SCRIPT   # (the Deck's are filtered by can())
+    assert "stop_sounds" not in OLD_ACTIONS
 
 
 def test_pad_orders_follow_the_board_and_keep_ties_in_custom_order():

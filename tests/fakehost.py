@@ -14,8 +14,8 @@ ACTIONS = ("status", "sounds", "categories", "play", "stop", "pause", "random", 
            "queue", "category", "volume", "live", "voice", "voices", "say", "mic", "hear",
            "replay", "speed", "pitch", "effects", "reset", "mode", "stations", "radio",
            "radio_random", "radio_star", "radio_live", "radio_hear", "radio_volume", "apps",
-           "app", "setups", "setup", "hotkeys", "mic_gate", "seek", "chat", "chat_rules", "event",
-           "alerts", "feed", "help")   # Onion Board 2.5
+           "app", "setups", "setup", "hotkeys", "mic_gate", "seek", "stop_sounds", "chat",
+           "chat_rules", "event", "alerts", "feed", "help")   # Onion Board after 2.15.0
 OLD_ACTIONS = ("status", "sounds", "categories", "play", "stop", "pause", "random", "last",
                "category", "volume", "live", "voice", "mic", "replay", "help")   # 1.7.1
 
