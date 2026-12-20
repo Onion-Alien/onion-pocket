@@ -1256,6 +1256,7 @@ function drawActs() {
   $("arandom").hidden = !can("random");
   $("alast").hidden = !can("last");
   $("areplay").hidden = !can("replay");
+  $("astop").hidden = !can("stop_sounds");
   $("sort-pc").disabled = !st.pad_sort;
   $("sort-newest").disabled = sounds[0]?.newest_rank === undefined;
   $("sort-plays").disabled = !sounds.some((s) => s.plays !== undefined);
@@ -1401,6 +1402,7 @@ function buildPads() {
   });
   $("alast").addEventListener("click", () =>
     api("last").then(() => { say(""); status(); }, () => {}));
+  $("astop").addEventListener("click", () => api("stop_sounds").then(status, () => {}));
   $("areplay").addEventListener("click", () => {
     const b = $("areplay");
     api("replay").then(() => { say(""); flash(b, "Saved as a sound"); load(); }, () => {});
@@ -2069,6 +2071,7 @@ function poll() {
 // Slots use row and column coordinates so resizing never moves or deletes a key.
 const deckActions = [
   ["stop", "Stop all", "M6 6h12v12H6z", "#ff547c"],
+  ["stop_sounds", "Stop sounds", "M4 9v6h4l5 4V5L8 9zM17 9.5h5v5h-5z", "#ff547c"],
   ["pause", "Pause", "M8 5v14M16 5v14", "#ffc55e"],
   ["last", "Play again", "M3 10a9 9 0 1 1 2 8M3 4v6h6", "#ad8aff"],
   ["random", "Random",
@@ -2389,6 +2392,8 @@ BODY = """<!doctype html>
         title="Play a random sound from this category">Random</button>
       <button id="alast" class="chip" hidden
         title="Play the last sound again">&#x21BB; Again</button>
+      <button id="astop" class="chip" hidden
+        title="Stop every sound; radio and voices carry on">&#x25A0;&#xFE0E; Stop sounds</button>
       <button id="qall" class="chip" hidden
         title="Play every sound here, one after another">&#x25B6;&#xFE0E; Play all</button>
       <button id="qshuf" class="chip" hidden
@@ -2585,7 +2590,7 @@ BODY = """<!doctype html>
     <output id="volout"></output>
   </div>
   <div class="row">
-    <button id="stop" title="Stop every sound">Stop all</button>
+    <button id="stop" title="Stop everything: sounds, radio, programs and voices">Stop all</button>
     <button id="pause" class="toggle" aria-pressed="false" aria-label="Pause" hidden
       title="Pause every sound, or carry on"></button>
     <button id="ract" hidden>Play radio</button>

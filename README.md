@@ -40,10 +40,12 @@
 - **Pads:** tap to play, by category or search, *Stop all*, *Pause*, the volume, and
   *Live / Muted* (mute you for everyone). *Tap: queue it* makes a tap play that sound
   after the ones playing now; *Play all* / *Shuffle all* queue a whole category, *Up
-  next* shows what's coming (*Clear* empties it). *Random*, *Again* (the last sound)
-  and *Save replay* (the last seconds you heard, as a new sound). A pad shows its hotkey,
-  length, FX and Loop; the ■ on a playing pad stops just that sound; switch between a grid and
-  a list, search names, categories or hotkeys, and sort by *My order*, *A–Z* or
+  next* shows what's coming (*Clear* empties it). *Stop all* stops the radio, programs
+  and voices too; *Stop sounds* (also a Deck key, needs an Onion Board newer than 2.15.0)
+  stops only the sounds. *Random*, *Again* (the last sound) and *Save replay* (the last
+  seconds you heard, as a new sound). A pad shows its hotkey, length, FX
+  and Loop; the ■ on a playing pad stops just that sound; switch between a grid and a list,
+  search names, categories or hotkeys, and sort by *My order*, *A–Z* or
   *Most played*. With a compatible board, *Newest* uses the actual order sounds
   were added and *Follow PC* mirrors the desktop sort. *Sync category* links
   the phone and PC category until you turn it off or reload.
