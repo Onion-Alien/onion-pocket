@@ -17,9 +17,9 @@
   iPhone or Android, nothing to install on the phone.
 </p>
 
-| On the PC: Settings → Remote | On the phone |
+| On the PC: the Pocket tab | On the phone |
 |---|---|
-| ![Onion Pocket's card on Settings → Remote, with the QR code](docs/screenshots/settings.png) | <img src="docs/screenshots/phone.png" width="300" alt="The phone page: Onion Board's logo, category chips, colourful pads (two playing, with a white ring and level bars), Stop all and the volume, and the Pads, Radio, Sound, Voice and Apps tabs at the bottom"> |
+| ![The Pocket tab in Onion Board: At home or Away from home, each with its switch and QR code](docs/screenshots/settings.png) | <img src="docs/screenshots/phone.png" width="300" alt="The phone page: Onion Board's logo, category chips, colourful pads (two playing, with a white ring and level bars), Stop all and the volume, and the Pads, Radio, Sound, Voice and Apps tabs at the bottom"> |
 
 | Radio | Sound |
 |---|---|
@@ -75,6 +75,21 @@ Radio and Sound tabs need Onion Board 1.7.2 or newer, the queue and the Voice ta
 phone shows what that board has. A tab switched off in Onion Board's Settings → Tabs
 stays off on the phone.
 
+## Away from home
+
+At home the phone and the PC only need the same Wi-Fi. To use it from anywhere else
+(needs an Onion Board newer than 2.16.0):
+
+1. Get [Tailscale](https://tailscale.com/download) on the PC and on the phone. It's a free
+   app (for personal use) that joins your own devices into one private network. It's made
+   by Tailscale, not by us.
+2. Sign in to both with the same account.
+3. In Onion Board's Pocket tab, tick *Let my phone in from anywhere* under *Away from
+   home*, and scan the code there.
+
+Keep Tailscale on, on both. That code works at home too. A phone runs one VPN at a time,
+so Tailscale can't be on together with another one.
+
 ## How it works
 
 While it's on, Onion Board runs a tiny web server on your PC that only answers on
@@ -84,8 +99,10 @@ comes from your PC, and a tap sends "play this sound" back to it. The phone itse
 never plays anything: phones don't let one app put sound into another app's mic,
 so the PC still does the playing ([docs/PHONE.md](docs/PHONE.md) has the research).
 
-- **Off by default.** Settings → Remote → *Let phones on this Wi-Fi use it*.
-- **Only your network.** It answers only addresses on your local network, and only
+- **Off by default.** The Pocket tab → *Let phones on this Wi-Fi use it*, or *Let my
+  phone in from anywhere*. Each works without the other.
+- **Only your network.** It answers only addresses on your local network (*Away from
+  home*: only your own Tailscale network), and only
   with its own key (in the QR code; separate from the Stream Deck key). *Forget
   phones* makes a new key. An address that gets the key wrong 5 times is ignored
   for a minute.
@@ -97,14 +114,14 @@ so the PC still does the playing ([docs/PHONE.md](docs/PHONE.md) has the researc
   Wi-Fi. [SECURITY.md](SECURITY.md) has the details.
 - **Phone can't connect?** When you tick *Let phones on this Wi-Fi use it*, Windows
   asks once (its admin prompt) to let phones through the firewall: say yes. Said no?
-  Click *Let it through Windows Firewall*. And in Windows Settings → Network &
+  Click *Connection help*, then *Let it through Windows Firewall*. And in Windows Settings → Network &
   internet → Wi-Fi, set your network to *Private*.
 
 ## Privacy
 
 Onion Pocket sends nothing about you anywhere: no telemetry, no accounts, nothing to
 the internet. The phone page comes from your PC and talks only to it, over your home
-network. The phone sees your sound names, categories, radio stations and settings, so
+network or, if you turn *Away from home* on, your own Tailscale network. The phone sees your sound names, categories, radio stations and settings, so
 it can show them, and keeps its key; nothing else leaves the PC. When the phone runs
 the radio, Onion Board fetches the stations from its usual station directory, as it
 does when you click the same buttons on the PC. The one change it makes to your PC
@@ -146,6 +163,7 @@ builds the zip and publishes the release Onion Board downloads from.
 |---|---|
 | `onion_pocket/addon.py` | `create(host)`: the add-on, starting and stopping its server, and its card on Settings → Remote |
 | `onion_pocket/host.py` | what Onion Board looks like from here: the whole contract (`API_VERSION`) |
+| `onion_pocket/cardparts.py` | the pieces of its page in Onion Board: the code's box, the two ways side by side |
 | `onion_pocket/lan.py` | this PC's address on the home network, the pairing link, the Windows Firewall rule |
 | `onion_pocket/page.py` | the phone page: one HTML file, inline style and script, a hash-only Content-Security-Policy |
 | `onion_pocket/qr.py` | QR codes drawn in code (byte mode, level M, versions 1–10) |
