@@ -88,7 +88,7 @@ def test_its_card_pairs_with_a_code_and_forgets_phones(host, monkeypatch):
     pocket = addon.create(host)
     card = pocket.card()
     heads = [lb.text() for lb in card.findChildren(QLabel)]
-    assert "ONION POCKET: YOUR PADS ON YOUR PHONE" in heads
+    assert "AT HOME" in heads and "AWAY FROM HOME" not in heads   # (a board without it)
     code = next(lb for lb in card.findChildren(QLabel)
                 if lb.accessibleName() == "QR code to pair a phone")
     box = next(b for b in card.findChildren(QCheckBox))
@@ -310,3 +310,87 @@ def test_the_card_tells_the_truth_about_the_mic(monkeypatch):
     from onion_pocket import addon
     text = inspect.getsource(addon.Pocket.card)
     assert "never your mic" not in text and "switching your mic on or off" in text
+
+
+@pytest.fixture
+def far_host(host, monkeypatch):
+    """A board that can let phones in over Tailscale."""
+    host.tailnet = ""
+    host.away_address = lambda: host.tailnet
+    plain = host.server
+
+    def server(actions, page=None, name="", away=False):
+        srv = plain(actions, page, name)
+        srv.away = away
+        start = srv.start
+
+        def begin(port, token, address):
+            srv.refuse = "" if address or not away else "Tailscale isn't connected"
+            return start(port, token, address)
+        srv.start = begin
+        return srv
+    host.server = server
+    monkeypatch.setattr(lan, "rule_state", lambda *a, **k: "ok")
+    monkeypatch.setattr(lan, "lan_address", lambda: "pc.example")
+    return host
+
+
+def test_away_is_off_by_default_and_apart_from_home(far_host):
+    pocket = addon.create(far_host)
+    home, away = far_host.servers
+    assert away.away and not home.away and not away.running and not pocket._away_timer.isActive()
+    far_host.tailnet = "far.example"
+    card = pocket.card()
+    card.pocket_away.setChecked(True)
+    assert away.running and away.host == "far.example" and not home.running
+    assert pocket.away_link() == f"http://far.example:7475/#k={pocket.token}"
+    card.pocket_on.setChecked(True)
+    assert home.running and home.host == "pc.example" and away.running
+    card.pocket_away.setChecked(False)
+    assert home.running and not away.running and not pocket._away_timer.isActive()
+    pocket.stop()
+
+
+def test_away_waits_for_tailscale_and_starts_by_itself(far_host):
+    pocket = addon.create(far_host)
+    card = pocket.card()
+    card.pocket_away.setChecked(True)
+
+    def texts():
+        return " ".join(lb.text() for lb in card.findChildren(QLabel) if lb.isVisibleTo(card))
+    assert not pocket.away_server.running and pocket._away_timer.isActive()
+    assert "Waiting for Tailscale" in texts() and "Sign in to both" in texts()
+    far_host.tailnet = "far.example"
+    pocket._retry_away()
+    assert pocket.away_server.running and "Sign in to both" not in texts()
+    assert "On. Scan the code with Tailscale on." in texts()
+    far_host.tailnet = "moved.example"      # signed in to another account
+    pocket._retry_away()
+    assert pocket.away_server.host == "moved.example"
+    pocket.stop()
+    assert not pocket.away_server.running and not pocket._away_timer.isActive()
+
+
+def test_forgetting_phones_forgets_the_away_ones(far_host):
+    far_host.tailnet = "far.example"
+    pocket = addon.create(far_host)
+    card = pocket.card()
+    card.pocket_away.setChecked(True)
+    old = pocket.token
+    next(b for b in card.findChildren(QPushButton) if b.text() == "Forget phones").click()
+    assert pocket.token != old and pocket.away_server.token == pocket.token
+    pocket.stop()
+
+
+def test_away_only_asks_windows_first_too(far_host, monkeypatch):
+    far_host.tailnet = "far.example"
+    monkeypatch.setattr(lan, "rule_state", lambda *a, **k: "missing")
+    asked = []
+    pocket = addon.create(far_host)
+    far_host.allow_firewall = lambda name, port: asked.append(
+        pocket.away_server.running) or True
+    card = pocket.card()
+    card.pocket_away.setChecked(True)
+    answered(pocket)
+    assert asked == [False] and pocket.away_server.running and not pocket.server.running
+    pocket.stop()

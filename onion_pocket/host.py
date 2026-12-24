@@ -47,6 +47,12 @@ class Host(Protocol):
     # Optional, Onion Board 1.9.4 and newer (check with getattr): True when the server
     # takes X-Sig, a one-time signature made with the key, instead of the key itself
     # signed_requests: bool
+    # Optional, newer Onion Boards only (check with getattr): this PC's address on the
+    # user's own Tailscale network, "" while it isn't connected. A board with it also
+    # takes server(..., away=True): a server on that address, for that network only
+    # def away_address(self) -> str: ...
+    # Optional too: a colour of the theme in use, by its name ("accent"), as "#rrggbb"
+    # def colour(self, token: str) -> str: ...
     # Optional, newer Onion Boards only (check with getattr): Windows Firewall rule
     # `name` for `port` and the app, after an admin prompt that names Onion Board
     # def allow_firewall(self, name: str, port: int) -> bool: ...
