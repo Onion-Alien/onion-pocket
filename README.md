@@ -19,7 +19,7 @@
 
 | On the PC: the Pocket tab | On the phone |
 |---|---|
-| ![The Pocket tab in Onion Board: At home or Away from home, each with its switch and QR code](docs/screenshots/settings.png) | <img src="docs/screenshots/phone.png" width="300" alt="The phone page: Onion Board's logo, category chips, colourful pads (two playing, with a white ring and level bars), Stop all and the volume, and the Pads, Radio, Sound, Voice and Apps tabs at the bottom"> |
+| ![The Pocket tab in Onion Board: On your Wi-Fi or On mobile data (needs Tailscale), each with its switch and QR code](docs/screenshots/settings.png) | <img src="docs/screenshots/phone.png" width="300" alt="The phone page: Onion Board's logo, category chips, colourful pads (two playing, with a white ring and level bars), Stop all and the volume, and the Pads, Radio, Sound, Voice and Apps tabs at the bottom"> |
 
 | Radio | Sound |
 |---|---|
@@ -75,19 +75,20 @@ Radio and Sound tabs need Onion Board 1.7.2 or newer, the queue and the Voice ta
 phone shows what that board has. A tab switched off in Onion Board's Settings → Tabs
 stays off on the phone.
 
-## Away from home
+## On mobile data (needs Tailscale)
 
-At home the phone and the PC only need the same Wi-Fi. To use it from anywhere else
+Normally the phone and the PC only need the same Wi-Fi. For a phone that isn't on it, like
+one on mobile data, you can use Tailscale, an app from another company
 (needs an Onion Board newer than 2.16.0):
 
 1. Get [Tailscale](https://tailscale.com/download) on the PC and on the phone. It's a free
    app (for personal use) that joins your own devices into one private network. It's made
    by Tailscale, not by us.
 2. Sign in to both with the same account.
-3. In Onion Board's Pocket tab, tick *Let my phone in from anywhere* under *Away from
-   home*, and scan the code there.
+3. In Onion Board's Pocket tab, tick *Let my phone in with Tailscale* under *On mobile
+   data*, and scan the code there.
 
-Keep Tailscale on, on both. That code works at home too. A phone runs one VPN at a time,
+Keep Tailscale on, on both. That code works on your Wi-Fi too. A phone runs one VPN at a time,
 so Tailscale can't be on together with another one.
 
 ## How it works
@@ -100,9 +101,9 @@ never plays anything: phones don't let one app put sound into another app's mic,
 so the PC still does the playing ([docs/PHONE.md](docs/PHONE.md) has the research).
 
 - **Off by default.** The Pocket tab → *Let phones on this Wi-Fi use it*, or *Let my
-  phone in from anywhere*. Each works without the other.
-- **Only your network.** It answers only addresses on your local network (*Away from
-  home*: only your own Tailscale network), and only
+  phone in with Tailscale*. Each works without the other.
+- **Only your network.** It answers only addresses on your local network (*On mobile
+  data*: only your own Tailscale network), and only
   with its own key (in the QR code; separate from the Stream Deck key). *Forget
   phones* makes a new key. An address that gets the key wrong 5 times is ignored
   for a minute.
@@ -121,7 +122,7 @@ so the PC still does the playing ([docs/PHONE.md](docs/PHONE.md) has the researc
 
 Onion Pocket sends nothing about you anywhere: no telemetry, no accounts, nothing to
 the internet. The phone page comes from your PC and talks only to it, over your home
-network or, if you turn *Away from home* on, your own Tailscale network. The phone sees your sound names, categories, radio stations and settings, so
+network or, if you turn *On mobile data* on, your own Tailscale network. The phone sees your sound names, categories, radio stations and settings, so
 it can show them, and keeps its key; nothing else leaves the PC. When the phone runs
 the radio, Onion Board fetches the stations from its usual station directory, as it
 does when you click the same buttons on the PC. The one change it makes to your PC

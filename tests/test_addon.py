@@ -88,7 +88,8 @@ def test_its_card_pairs_with_a_code_and_forgets_phones(host, monkeypatch):
     pocket = addon.create(host)
     card = pocket.card()
     heads = [lb.text() for lb in card.findChildren(QLabel)]
-    assert "AT HOME" in heads and "AWAY FROM HOME" not in heads   # (a board without it)
+    assert "ON YOUR WI-FI" in heads
+    assert not any("TAILSCALE" in t for t in heads)   # (a board without it)
     code = next(lb for lb in card.findChildren(QLabel)
                 if lb.accessibleName() == "QR code to pair a phone")
     box = next(b for b in card.findChildren(QCheckBox))

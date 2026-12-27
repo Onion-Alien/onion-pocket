@@ -114,11 +114,11 @@ class Pocket:
         self.server = host.server(actions, page.page(
             signed(host), getattr(host, "app_version", ""), getattr(host, "api_version", 0),
             actions), "Onion Pocket")
-        # away from home, over the user's own Tailscale: a second server on that network's
+        # off the Wi-Fi, over the user's own Tailscale: a second server on that network's
         # address, on an Onion Board that has one (host.away_address)
         self.away_server = host.server(actions, page.page(
             signed(host), getattr(host, "app_version", ""), getattr(host, "api_version", 0),
-            actions), "Onion Pocket away from home", away=True) if self.away_offered else None
+            actions), "Onion Pocket over Tailscale", away=True) if self.away_offered else None
         self._away_timer = QTimer()
         self._away_timer.setInterval(AWAY_RETRY_MS)
         self._away_timer.timeout.connect(self._retry_away)
@@ -222,8 +222,8 @@ class Pocket:
 
     # ------------------------------------------------------------------ the card
     def card(self, parent=None):
-        """Onion Pocket's page: the two ways to connect a phone (at home over the Wi-Fi,
-        or away from home over Tailscale), each with its own switch and QR code, then
+        """Onion Pocket's page: the two ways to connect a phone (over the Wi-Fi, or
+        off it, over Tailscale), each with its own switch and QR code, then
         forgetting phones and, folded away, the firewall rule and the port."""
         h = self.host
         # Windows Firewall is the only one it knows: anywhere else there's no rule to
@@ -255,8 +255,8 @@ class Pocket:
                          "your own phone")
             return b
 
-        # at home
-        home, hv = h.card("At home", "On the same Wi-Fi. Nothing to install.")
+        # on the same Wi-Fi
+        home, hv = h.card("On your Wi-Fi", "Phone and PC on the same Wi-Fi. Nothing to install.")
         on = QCheckBox("Let phones on this Wi-Fi use it")
         on.setChecked(self.enabled)
         code = CodeBox(h, QR_PX)
@@ -266,14 +266,16 @@ class Pocket:
         copy = copy_button()
         way(h, home, hv, on, code, state, copy)
 
-        # away from home
+        # off the Wi-Fi, over Tailscale
         far = far_state = None
         if self.away_offered:
-            far, fv = h.card("Away from home", "From anywhere, with the free app Tailscale.")
-            far_on = QCheckBox("Let my phone in from anywhere")
+            far, fv = h.card("On mobile data (needs Tailscale)",
+                             "For a phone off your Wi-Fi. Uses Tailscale, a separate "
+                             "free app.")
+            far_on = QCheckBox("Let my phone in with Tailscale")
             far_on.setChecked(self.away)
             far_code = CodeBox(h, QR_PX, away=True)
-            far_code.setAccessibleName("QR code to pair a phone away from home")
+            far_code.setAccessibleName("QR code to pair a phone on mobile data, with Tailscale")
             steps = QWidget()
             sv = QVBoxLayout(steps)
             sv.setContentsMargins(0, 4, 0, 0)
@@ -303,8 +305,8 @@ class Pocket:
         # the rest: forgetting phones, and what's only needed when it won't connect
         more, mv = h.card("Your phones", "Anyone who gets a code or its link can do what your "
                           "phone can, like playing sounds or switching your mic on or off "
-                          "(never hearing it). Keep them to yourself, and leave At home off "
-                          "on public Wi-Fi.")
+                          "(never hearing it). Keep them to yourself, and keep the Wi-Fi switch "
+                          "off on public Wi-Fi.")
         btns = h.button_row()
         forget = QPushButton("Forget phones")
         forget.setToolTip("Make a new key: every paired phone has to scan the new code")
@@ -407,7 +409,7 @@ class Pocket:
             elif self.away:
                 say(far_state, f"Couldn't start: {srv.error}", "warn")
             else:
-                say(far_state, "Off. Tick the box to set it up.")
+                say(far_state, "Off. Tick the box to set it up with Tailscale.")
 
         def on_changed():
             try:
