@@ -53,7 +53,7 @@ class CodeBox(QLabel):
         w, h = 78.0, 138.0
         body = QRectF(box.center().x() - w / 2, box.center().y() - h / 2, w, h)
         line = colour(self.host, "border_hi")
-        # the waves it plays over: close by at home, further out away from home
+        # the waves it plays over: close by on the Wi-Fi, further out off it
         wave = colour(self.host, "accent")
         p.setBrush(Qt.BrushStyle.NoBrush)
         for i in range(3 if self.away else 2):
