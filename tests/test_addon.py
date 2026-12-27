@@ -395,3 +395,20 @@ def test_away_only_asks_windows_first_too(far_host, monkeypatch):
     answered(pocket)
     assert asked == [False] and pocket.away_server.running and not pocket.server.running
     pocket.stop()
+
+
+def test_off_pictures_fill_the_card_and_the_code_stays_square(qapp):
+    """Off, each way has its own picture across the card; the code is centred and as big
+    as it was, so the switch moves nothing."""
+    from onion_pocket.cardparts import CodeBox
+    home, far = CodeBox(FakeHost(), 208), CodeBox(FakeHost(), 208, away=True)
+    for box in (home, far):
+        box.resize(336, 208)
+    pic = home.grab().toImage()
+    assert pic != far.grab().toImage()
+    assert pic.pixelColor(20, 104).alpha() and pic.pixelColor(316, 104).alpha()
+    home.setPixmap(addon.qr_pixmap("http://192.0.2.1:7475/#k=x"))
+    code = home.grab().toImage()
+    white = [x for x in range(336) if code.pixelColor(x, 6).name() == "#ffffff"]
+    assert home.height() == 208 and abs((white[0] + white[-1]) - 335) <= 1
+    assert white[-1] - white[0] < 208
