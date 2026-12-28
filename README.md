@@ -14,12 +14,22 @@
   Queue sounds, run the radio, change the speed and effects, switch your voice
   changer, type a line for others to hear, and send Spotify into the call, from your
   phone too.<br>
-  iPhone or Android, nothing to install on the phone.
+  Free, for iPhone or Android, with nothing to install on the phone.
 </p>
 
 | On the PC: the Pocket tab | On the phone |
 |---|---|
-| ![The Pocket tab in Onion Board: On your Wi-Fi or On mobile data (needs Tailscale), each with its switch and QR code](docs/screenshots/settings.png) | <img src="docs/screenshots/phone.png" width="300" alt="The phone page: Onion Board's logo, category chips, colourful pads (two playing, with a white ring and level bars), Stop all and the volume, and the Pads, Radio, Sound, Voice and Apps tabs at the bottom"> |
+| ![The Pocket tab in Onion Board: On your Wi-Fi or On mobile data (needs Tailscale), each with its switch and QR code](docs/screenshots/settings.png) | <img src="docs/screenshots/phone.png" width="300" alt="The phone page: Onion Board's logo, category chips, a search box, colourful pads (two playing, with a bright ring and level bars), the Deck button, Stop all and the volume, and the Pads, Radio, Sound, Voice and Apps tabs at the bottom"> |
+
+## Try it in about a minute
+
+1. **Get Onion Board**, the free soundboard for Discord and games:
+   **[download it for Windows](https://github.com/Onion-Alien/onion-board/releases/latest/download/OnionBoardSetup.exe)** and run it.
+2. **Add Onion Pocket:** open the *Pocket* tab and click *Get Onion Pocket*.
+3. **Let your phone in:** tick *Let phones on this Wi-Fi use it*, then scan the QR code with your phone's camera.
+4. **Tap a pad:** it plays on the PC, in your mic, and your friends hear it.
+
+## The other tabs
 
 | Radio | Sound |
 |---|---|
